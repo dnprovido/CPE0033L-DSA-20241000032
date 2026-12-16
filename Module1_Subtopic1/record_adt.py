@@ -16,31 +16,53 @@ END FUNCTION
 
 
 class SensorNodeADT:  # Change to LibraryBookADT, SensorNodeADT, or LabGearADT based on D9 mod 3
-    def __init__(self, student_id, capacity, full_name):
-        self._data = []
-        self._capacity = capacity
-        self.student_id = student_id
-        self.full_name = full_name
+    def __init__(self, student_id: str, capacity: int, full_name: str) -> None:
+        # Refined: Enforced a non-negative capacity so negative values cannot
+        # silently create an impossible or confusing buffer limit.
+        if capacity < 0:
+            raise ValueError("Capacity must be zero or greater.")
 
-    def initialize(self):
+        # Refined: Added type hints to clarify expected parameter types while
+        # preserving exact attribute names (_data, _capacity, student_id, full_name).
+        self._data: list[int | float] = []
+        self._capacity: int = capacity
+        self.student_id: str = student_id
+        self.full_name: str = full_name
+
+    def initialize(self) -> None:
+        # Refined: Explicit return annotation (-> None) for clarity; resets the
+        # internal record list cleanly to an empty state.
         self._data = []
 
-    def insert_record(self, value):
+    def insert_record(self, value: int | float) -> bool:
+        # Refined: Preserved the exact overflow message while returning a boolean
+        # so callers know whether the record was stored or rejected.
         if len(self._data) < self._capacity:
             self._data.append(value)
-        else:
-            print("Capacity reached: cannot insert overflow record")
+            return True
 
-    def compute_refined_metric(self):
-        if len(self._data) == 0:
+        print("Capacity reached: cannot insert overflow record")
+        return False
+
+    def compute_refined_metric(self) -> dict[str, int | float | None]:
+        # Refined: Used `if not self._data:` (more Pythonic than `len(...) == 0`)
+        # as an early exit when no records are stored.
+        if not self._data:
             return {"average": 0, "maximum": None}
+
+        # Refined: Stored `sum(self._data)` in `total` and divided by `len(self._data)`
+        # directly, avoiding an extra variable while matching the pseudocode logic.
         total = sum(self._data)
         avg = total / len(self._data)
         max_val = max(self._data)
         return {"average": avg, "maximum": max_val}
 
-    def display_all(self):
-        checksum = sum(self._data) % 97
+    def display_all(self) -> None:
+        # Refined: Reused `sum(self._data)` in a single `total` pass so the MOD 97
+        # checksum does not traverse `_data` twice.
+        total = sum(self._data)
+        checksum = total % 97
+
         print("Name:", self.full_name)
         print("Student ID:", self.student_id)
         print("Checksum:", checksum)
